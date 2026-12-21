@@ -1,5 +1,5 @@
 variables:
-  GO_BUILD_IMAGE: golang:1.26
+  GO_BUILD_IMAGE: golang:1.27
   GITHUB_IMAGE:   $CI_REGISTRY/swdev/github-cli:1.1.0
   GH_TOKEN:       $GITHUB_INTERNAL_TOKEN
   GH_REPO:        rene-hirsch/keepass-secret
@@ -32,7 +32,7 @@ sonar:
     - sonar-scanner -Dsonar.host.url=$SONAR_URL -Dsonar.login=$SONAR_TOKEN
 
 build:
-  ## build linux/windows binaries and compress to .tar.gz for asset upload
+  ## build binaries and compress to .tar.gz for asset upload
   stage: build
   image:  $GO_BUILD_IMAGE
   script:
@@ -55,6 +55,17 @@ build:
       tar -czvf $FILE keepass-secret.exe LICENSE
       sha256sum $FILE > $FILE.sha256sum
       rm keepass-secret.exe
+    - |-
+      export GOOS=darwin
+      for GOARCH in amd64 arm64; do
+        export GOARCH
+        FILE="keepass-secret-$VERSION-$GOOS-$GOARCH.tar.gz"
+        echo "build $GOOS-$GOARCH"
+        go build -ldflags="$LDFLAGS" -o keepass-secret ./cmd/keepass-secret || exit 1
+        tar -czvf "$FILE" keepass-secret LICENSE || exit 1
+        sha256sum "$FILE" > "$FILE.sha256sum" || exit 1
+        rm keepass-secret
+      done      
   artifacts:
     paths:
       - "*.tar.gz"
