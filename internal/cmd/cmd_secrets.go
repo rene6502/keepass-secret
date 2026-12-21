@@ -59,7 +59,7 @@ func include(tags []string, tag string) bool {
 
 // create opaque (regular) secret
 func createOpaqueSecret(path string, namespace string, notes *Notes, values Entry, lines *[]string, stdout io.Writer, stderr io.Writer) {
-	title := getSecretName(notes, values)
+	title, _ := getSecretName(notes, values)
 	if title == "" {
 		fmt.Fprintf(stderr, "missing title for entry '%s'\n", path)
 		return
@@ -101,7 +101,7 @@ func createOpaqueSecret(path string, namespace string, notes *Notes, values Entr
 // create docker secret
 func createDockerSecret(path string, namespace string, notes *Notes, values Entry, lines *[]string, stdout io.Writer, stderr io.Writer) {
 
-	title := getSecretName(notes, values)
+	title, _ := getSecretName(notes, values)
 	if title == "" {
 		fmt.Fprintf(stderr, "missing title for entry '%s'\n", path)
 		return
@@ -159,7 +159,7 @@ func createDockerSecret(path string, namespace string, notes *Notes, values Entr
 // create docker secret
 func createTlsSecret(path string, namespace string, notes *Notes, values Entry, lines *[]string, stdout io.Writer, stderr io.Writer) {
 
-	title := getSecretName(notes, values)
+	title, _ := getSecretName(notes, values)
 	if title == "" {
 		fmt.Fprintf(stderr, "missing title for entry '%s'\n", path)
 		return
@@ -200,13 +200,11 @@ func createTlsSecret(path string, namespace string, notes *Notes, values Entry, 
 	*lines = append(*lines, "  tls.key: \""+key+"\"")
 }
 
-func getSecretName(notes *Notes, values Entry) string {
+func getSecretName(notes *Notes, values Entry) (string, bool) {
 	name := notes.Get("name")
 	if name != "" {
-		return name
+		return name, true
 	}
 
-	title, _ := values.GetValue("Title")
-
-	return title
+	return values.GetValue("Title")
 }

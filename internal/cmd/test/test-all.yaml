@@ -71,11 +71,11 @@ data:
 apiVersion: v1
 kind: Secret
 metadata:
-  name: "some-customized-name"
+  name: "custom-1"
 type: Opaque
 data:
-  username: "VXNlcm5hbWU="
-  password: "UGFzc3dvcmQ="
+  password: "ZWZnaA=="
+  username: "YWRtaW41"
 
 ---
 apiVersion: v1
